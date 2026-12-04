@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080A12">
+<title>StudyMate AI</title>
+<style>
+:root{--bg:#080a12;--panel:#141522;--panel2:#1a1b2b;--purple:#9b6dff;--cyan:#28d7ff;--text:#f8f7ff;--muted:#9291a8;--line:#29283a;--green:#43d9a3}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#241849 0,transparent 32%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}.auth{width:min(430px,100%);background:#11121f;border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 24px 90px #0008;animation:rise .6s ease}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:grid;place-items:center;color:#090a13;font-weight:900}
+h1{font-size:28px;margin:26px 0 8px}.muted{color:var(--muted);line-height:1.6}.field{margin-top:18px}.field label{display:block;color:#c9c7d9;font-size:13px;margin-bottom:8px}.field input{width:100%;padding:14px 15px;background:#0b0c16;color:var(--text);border:1px solid var(--line);border-radius:12px;outline:none}.field input:focus{border-color:var(--purple)}
+.primary{width:100%;padding:14px;border-radius:12px;margin-top:22px;color:white;font-weight:700;background:linear-gradient(100deg,#7548e8,#9b6dff 60%,#5abfe9);box-shadow:0 8px 28px #7548e844}.switch{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}.link{color:#b69aff;background:none;font-weight:700}
+.app{display:flex;min-height:100vh}.side{width:245px;padding:24px 16px;border-right:1px solid var(--line);background:#0d0e18;position:fixed;inset:0 auto 0 0}.side .logo{padding:0 8px 28px}.nav{display:grid;gap:7px}.nav button{padding:12px 14px;text-align:left;border-radius:11px;background:transparent;color:#aaa9bd}.nav button.active,.nav button:hover{background:#29213f;color:white}.main{margin-left:245px;width:calc(100% - 245px);padding:30px;max-width:1500px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.top h2{margin:0;font-size:25px}.avatar{background:#30234d;border:1px solid #59438a;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:linear-gradient(145deg,#171827,#11121e);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.card h3{margin:0 0 8px}.stat{font-size:29px;font-weight:800;margin:10px 0}.tag{color:var(--green);font-size:12px}.wide{grid-column:span 2}.chatbox{display:flex;gap:10px;margin-top:18px}.chatbox input{flex:1;min-width:0;padding:13px;background:#0b0c16;border:1px solid var(--line);border-radius:12px;color:white}.chatbox button{padding:0 18px;border-radius:12px;background:var(--purple);color:white;font-weight:700}.response{margin-top:14px;padding:14px;background:#0d1020;border:1px solid #34304b;border-radius:12px;line-height:1.6;white-space:pre-wrap}.task{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.task input{accent-color:var(--purple)}.section{display:none}.section.active{display:block;animation:rise .35s ease}.pill{font-size:12px;color:#c8b5ff;background:#2b2045;padding:6px 10px;border-radius:99px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.side{width:74px;padding:18px 10px}.side .brand,.nav .navlabel{display:none}.side .logo{justify-content:center}.nav button{text-align:center;font-size:0}.nav button::first-letter{font-size:18px}.main{margin-left:74px;width:calc(100% - 74px);padding:20px}.grid{grid-template-columns:1fr 1fr}.wide{grid-column:span 2}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.wide{grid-column:span 1}.main{padding:15px}.top h2{font-size:21px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<div id="auth" class="auth-wrap">
+  <div class="auth">
+    <div class="logo"><div class="mark">S</div><span>StudyMate <span style="color:var(--purple)">AI</span></span></div>
+    <h1 id="authTitle">Welcome back</h1>
+    <p class="muted" id="authDesc">Sign in to continue your learning journey.</p>
+    <form id="authForm">
+      <div class="field" id="nameField" style="display:none"><label>Full name</label><input id="fullName" autocomplete="name" placeholder="Your name"></div>
+      <div class="field"><label>Email address</label><input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label>Password</label><input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></div>
+      <button class="primary" id="authSubmit">Sign in</button>
+    </form>
+    <div class="switch"><span id="switchText">New to StudyMate AI?</span> <button class="link" id="switchMode">Create account</button></div>
+    <p class="muted" style="font-size:11px;text-align:center;margin-top:22px">This starter currently provides a front-end preview. Secure account creation will be connected to the backend.</p>
+  </div>
+</div>
+<div id="app" class="app hidden">
+<aside class="side">
+  <div class="logo"><div class="mark">S</div><span class="brand">StudyMate <span style="color:var(--purple)">AI</span></span></div>
+  <nav class="nav">
+    <button class="active" data-page="dashboard">⌂ <span class="navlabel">Dashboard</span></button>
+    <button data-page="tutor">✦ <span class="navlabel">AI Tutor</span></button>
+    <button data-page="planner">▦ <span class="navlabel">Study Planner</span></button>
+    <button data-page="career">◎ <span class="navlabel">Career Growth</span></button>
+    <button data-page="opportunities">◇ <span class="navlabel">Opportunities</span></button>
+    <button data-page="mentor">♧ <span class="navlabel">Faculty Mentor</span></button>
+  </nav>
+</aside>
+<main class="main">
+  <div class="top"><div><div class="muted">YOUR PERSONAL LEARNING SPACE</div><h2 id="pageTitle">Dashboard</h2></div><div class="avatar" id="userAvatar">S</div></div>
+  <section id="dashboard" class="section active">
+    <div class="card" style="margin-bottom:16px;background:linear-gradient(110deg,#24184a,#17243a)"><span class="pill">YOUR LEARNING JOURNEY</span><h2 style="margin:15px 0 6px">Learn smarter. Grow faster.</h2><p class="muted">A single space for learning, planning and career development.</p></div>
+    <div class="grid">
+      <div class="card"><div class="muted">Study sessions</div><div class="stat">0</div><div class="tag">Start tracking your progress</div></div>
+      <div class="card"><div class="muted">Tasks completed</div><div class="stat" id="taskCount">0</div><div class="tag">Your planner activity</div></div>
+      <div class="card"><div class="muted">Learning streak</div><div class="stat">—</div><div class="muted">Build a consistent routine</div></div>
+      <div class="card wide"><h3>Quick start</h3><p class="muted">Ask a question, make a study plan or explore career pathways.</p><button class="primary" style="max-width:190px" onclick="showPage('tutor')">Open AI Tutor</button></div>
+      <div class="card"><h3>Today’s focus</h3><p class="muted">Add your first task in Study Planner.</p><button class="link" onclick="showPage('planner')">Open planner →</button></div>
+    </div>
+  </section>
+  <section id="tutor" class="section"><div class="card"><h3>Universal AI Tutor</h3><p class="muted">Ask about subjects, coding, technology, writing or career topics. Live AI will be connected through a secure backend in the next development step.</p><div class="chatbox"><input id="question" placeholder="Ask a question..."><button onclick="askTutor()">Ask</button></div><div id="answer" class="response hidden">AI connection is not configured yet. This interface is ready for the secure backend integration.</div></div></section>
+  <section id="planner" class="section"><div class="card"><h3>Study Planner</h3><p class="muted">Add tasks and tick them off as you complete them. Tasks are saved in this browser.</p><div class="chatbox"><input id="taskInput" placeholder="e.g. Revise Python loops"><button onclick="addTask()">Add task</button></div><div id="tasks"></div></div></section>
+  <section id="career" class="section"><div class="grid"><div class="card wide"><h3>Career Growth Centre</h3><p class="muted">Build skills, explore pathways and prepare for internships and placements.</p></div><div class="card"><h3>Skill roadmap</h3><p class="muted">Your personalised roadmap will appear here.</p></div><div class="card"><h3>Resume builder</h3><p class="muted">Create a clear, project-focused resume.</p></div></div></section>
+  <section id="opportunities" class="section"><div class="card"><h3>Hackathons & Internships</h3><p class="muted">Explore opportunities and track deadlines. Live listings and eligibility checks will be connected in a later step.</p><p><a href="https://unstop.com/" target="_blank" rel="noopener" style="color:#b69aff">Unstop</a> · <a href="https://devfolio.co/" target="_blank" rel="noopener" style="color:#b69aff">Devfolio</a> · <a href="https://internshala.com/" target="_blank" rel="noopener" style="color:#b69aff">Internshala</a></p></div></section>
+  <section id="mentor" class="section"><div class="card"><h3>Faculty Mentor</h3><p class="muted">College-authorised mentor connection, feedback and progress plans will be enabled after college approval and backend setup.</p></div></section>
+  <div style="margin-top:28px"><button class="link" onclick="logout()">Sign out</button></div>
+</main>
+</div>
+<script>
+let signup=false;
+const $=id=>document.getElementById(id);
+$('switchMode').onclick=()=>{signup=!signup;$('authTitle').textContent=signup?'Create your account':'Welcome back';$('authDesc').textContent=signup?'Start building your learning journey.':'Sign in to continue your learning journey.';$('nameField').style.display=signup?'block':'none';$('authSubmit').textContent=signup?'Create account':'Sign in';$('switchText').textContent=signup?'Already have an account?':'New to StudyMate AI?';$('switchMode').textContent=signup?'Sign in':'Create account'};
+$('authForm').onsubmit=e=>{e.preventDefault();const name=$('fullName').value.trim()||$('email').value.split('@')[0]||'Student';$('userAvatar').textContent=name[0].toUpperCase();$('auth').classList.add('hidden');$('app').classList.remove('hidden');};
+function logout(){$('app').classList.add('hidden');$('auth').classList.remove('hidden')}
+function showPage(page){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=document.querySelector(`[data-page="${page}"] .navlabel`).textContent}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function askTutor(){const q=$('question').value.trim();if(!q)return;$('answer').textContent='Your question: '+q+'\\n\\nLive AI is not connected yet. The next step is adding a secure backend and your own API key without exposing it in the browser.';$('answer').classList.remove('hidden')}
+function getTasks(){try{return JSON.parse(localStorage.getItem('sm_tasks')||'[]')}catch{return []}}
+function renderTasks(){const list=getTasks();$('tasks').innerHTML='';list.forEach((t,i)=>{const row=document.createElement('label');row.className='task';const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{const a=getTasks();a[i].done=cb.checked;localStorage.setItem('sm_tasks',JSON.stringify(a));renderTasks()};const span=document.createElement('span');span.textContent=t.text;span.style.textDecoration=t.done?'line-through':'none';span.style.color=t.done?'#777':'#f8f7ff';row.append(cb,span);$('tasks').append(row)});$('taskCount').textContent=list.filter(t=>t.done).length}
+function addTask(){const v=$('taskInput').value.trim();if(!v)return;const a=getTasks();a.push({text:v,done:false});localStorage.setItem('sm_tasks',JSON.stringify(a));$('taskInput').value='';renderTasks()}
+renderTasks();
+</script>
+</body></html>
