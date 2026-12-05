@@ -60,7 +60,7 @@ h1{font-size:28px;margin:26px 0 8px}.muted{color:var(--muted);line-height:1.6}.f
       <div class="card"><h3>Today’s focus</h3><p class="muted">Add your first task in Study Planner.</p><button class="link" onclick="showPage('planner')">Open planner →</button></div>
     </div>
   </section>
-  <section id="tutor" class="section"><div class="card"><h3>Universal AI Tutor</h3><p class="muted">Ask about subjects, coding, technology, writing or career topics. Live AI will be connected through a secure backend in the next development step.</p><div class="chatbox"><input id="question" placeholder="Ask a question..."><button onclick="askTutor()">Ask</button></div><div id="answer" class="response hidden">AI connection is not configured yet. This interface is ready for the secure backend integration.</div></div></section>
+  <section id="tutor" class="section"><div class="card"><h3>Universal AI Tutor</h3><p class="muted">Ask about subjects, coding, technology, writing or career topics. Ask a question and StudyMate AI will answer through your Supabase Edge Function.</p><div class="chatbox"><input id="question" placeholder="Ask a question..."><button onclick="askTutor()">Ask</button></div><div id="answer" class="response hidden">AI connection is not configured yet. This interface is ready for the secure backend integration.</div></div></section>
   <section id="planner" class="section"><div class="card"><h3>Study Planner</h3><p class="muted">Add tasks and tick them off as you complete them. Tasks are saved in this browser.</p><div class="chatbox"><input id="taskInput" placeholder="e.g. Revise Python loops"><button onclick="addTask()">Add task</button></div><div id="tasks"></div></div></section>
   <section id="career" class="section"><div class="grid"><div class="card wide"><h3>Career Growth Centre</h3><p class="muted">Build skills, explore pathways and prepare for internships and placements.</p></div><div class="card"><h3>Skill roadmap</h3><p class="muted">Your personalised roadmap will appear here.</p></div><div class="card"><h3>Resume builder</h3><p class="muted">Create a clear, project-focused resume.</p></div></div></section>
   <section id="opportunities" class="section"><div class="card"><h3>Hackathons & Internships</h3><p class="muted">Explore opportunities and track deadlines. Live listings and eligibility checks will be connected in a later step.</p><p><a href="https://unstop.com/" target="_blank" rel="noopener" style="color:#b69aff">Unstop</a> · <a href="https://devfolio.co/" target="_blank" rel="noopener" style="color:#b69aff">Devfolio</a> · <a href="https://internshala.com/" target="_blank" rel="noopener" style="color:#b69aff">Internshala</a></p></div></section>
@@ -68,175 +68,80 @@ h1{font-size:28px;margin:26px 0 8px}.muted{color:var(--muted);line-height:1.6}.f
   <div style="margin-top:28px"><button class="link" onclick="logout()">Sign out</button></div>
 </main>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = 'https://jeonrwnnllgcbezngmot.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_kp5_hLK8IvRpu4Y6NaGYgA_ZjZKBZo2';
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Supabase connection settings.
+// Replace these two values with your own Supabase project URL and publishable key.
+const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_FUNCTION_NAME = "studymate-ai";
 
-let signup = false;
-const $ = id => document.getElementById(id);
-
-$('switchMode').onclick = () => {
-  signup = !signup;
-  $('authTitle').textContent = signup ? 'Create your account' : 'Welcome back';
-  $('authDesc').textContent = signup
-    ? 'Start building your learning journey.'
-    : 'Sign in to continue your learning journey.';
-  $('nameField').style.display = signup ? 'block' : 'none';
-  $('authSubmit').textContent = signup ? 'Create account' : 'Sign in';
-  $('switchText').textContent = signup
-    ? 'Already have an account?'
-    : 'New to StudyMate AI?';
-  $('switchMode').textContent = signup ? 'Sign in' : 'Create account';
-};
-
-function showApp(user) {
-  const name = user.user_metadata?.full_name || user.email || 'Student';
-  $('userAvatar').textContent = name[0].toUpperCase();
-  $('auth').classList.add('hidden');
-  $('app').classList.remove('hidden');
-}
-
-$('authForm').onsubmit = async e => {
-  e.preventDefault();
-
-  const email = $('email').value.trim();
-  const password = $('password').value;
-  const name = $('fullName').value.trim();
-
-  $('authSubmit').disabled = true;
-  $('authSubmit').textContent = 'Please wait...';
-
-  try {
-    if (signup) {
-      const { data, error } = await db.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name: name }
-        }
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        showApp(data.user);
-        alert('Account created successfully!');
-      } else {
-        alert('Account created! Check your email and confirm it, then sign in.');
-      }
-    } else {
-      const { data, error } = await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-      if (error) throw error;
-      showApp(data.user);
-    }
-  } catch (error) {
-    alert(error.message);
-  } finally {
-    $('authSubmit').disabled = false;
-    $('authSubmit').textContent = signup ? 'Create account' : 'Sign in';
-  }
-};
-
-async function logout() {
-  const { error } = await db.auth.signOut();
-  if (error) {
-    alert(error.message);
-    return;
-  }
-  $('app').classList.add('hidden');
-  $('auth').classList.remove('hidden');
-}
-
-function showPage(page) {
-  document.querySelectorAll('.section').forEach(s =>
-    s.classList.toggle('active', s.id === page)
-  );
-  document.querySelectorAll('.nav button').forEach(b =>
-    b.classList.toggle('active', b.dataset.page === page)
-  );
-  $('pageTitle').textContent =
-    document.querySelector(`[data-page="${page}"] .navlabel`).textContent;
-}
-
-document.querySelectorAll('.nav button').forEach(b =>
-  b.onclick = () => showPage(b.dataset.page)
-);
-
-function askTutor() {
+let signup=false;
+const $=id=>document.getElementById(id);
+$('switchMode').onclick=()=>{signup=!signup;$('authTitle').textContent=signup?'Create your account':'Welcome back';$('authDesc').textContent=signup?'Start building your learning journey.':'Sign in to continue your learning journey.';$('nameField').style.display=signup?'block':'none';$('authSubmit').textContent=signup?'Create account':'Sign in';$('switchText').textContent=signup?'Already have an account?':'New to StudyMate AI?';$('switchMode').textContent=signup?'Sign in':'Create account'};
+$('authForm').onsubmit=e=>{e.preventDefault();const name=$('fullName').value.trim()||$('email').value.split('@')[0]||'Student';$('userAvatar').textContent=name[0].toUpperCase();$('auth').classList.add('hidden');$('app').classList.remove('hidden');};
+function logout(){$('app').classList.add('hidden');$('auth').classList.remove('hidden')}
+function showPage(page){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=document.querySelector(`[data-page="${page}"] .navlabel`).textContent}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+async function askTutor(){
   const q = $('question').value.trim();
   if (!q) return;
-  $('answer').textContent =
-    'Your question: ' + q +
-    '\n\nLive AI is not connected yet. A secure AI backend is still needed.';
-  $('answer').classList.remove('hidden');
-}
 
-function getTasks() {
-  try {
-    return JSON.parse(localStorage.getItem('sm_tasks') || '[]');
-  } catch {
-    return [];
-  }
-}
+  const answer = $('answer');
+  const askButton = document.querySelector('#tutor .chatbox button');
 
-function renderTasks() {
-  const list = getTasks();
-  $('tasks').innerHTML = '';
-
-  list.forEach((t, i) => {
-    const row = document.createElement('label');
-    row.className = 'task';
-
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = t.done;
-    cb.onchange = () => {
-      const a = getTasks();
-      a[i].done = cb.checked;
-      localStorage.setItem('sm_tasks', JSON.stringify(a));
-      renderTasks();
-    };
-
-    const span = document.createElement('span');
-    span.textContent = t.text;
-    span.style.textDecoration = t.done ? 'line-through' : 'none';
-    span.style.color = t.done ? '#777' : '#f8f7ff';
-
-    row.append(cb, span);
-    $('tasks').append(row);
-  });
-
-  $('taskCount').textContent = list.filter(t => t.done).length;
-}
-
-function addTask() {
-  const v = $('taskInput').value.trim();
-  if (!v) return;
-
-  const a = getTasks();
-  a.push({ text: v, done: false });
-  localStorage.setItem('sm_tasks', JSON.stringify(a));
-  $('taskInput').value = '';
-  renderTasks();
-}
-
-renderTasks();
-
-db.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    console.error(error);
+  if (SUPABASE_URL.includes('YOUR_PROJECT_REF') ||
+      SUPABASE_PUBLISHABLE_KEY === 'YOUR_SUPABASE_PUBLISHABLE_KEY') {
+    answer.textContent = 'Connection setup needed: add your Supabase project URL and publishable key in the configuration at the top of this file.';
+    answer.classList.remove('hidden');
     return;
   }
-  if (data.session) showApp(data.session.user);
-});
-</script>
 
+  answer.textContent = 'StudyMate AI is thinking...';
+  answer.classList.remove('hidden');
+  if (askButton) {
+    askButton.disabled = true;
+    askButton.textContent = 'Thinking...';
+  }
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/${SUPABASE_FUNCTION_NAME}`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        },
+        body: JSON.stringify({ message: q })
+      }
+    );
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || data.message || `Request failed (${response.status})`);
+    }
+
+    if (!data.answer) {
+      throw new Error('The AI returned an empty answer.');
+    }
+
+    answer.textContent = data.answer;
+    $('question').value = '';
+  } catch (error) {
+    answer.textContent = `Sorry, I couldn't get an answer. ${error.message || 'Please try again.'}`;
+  } finally {
+    if (askButton) {
+      askButton.disabled = false;
+      askButton.textContent = 'Ask';
+    }
+  }
+}
+function getTasks(){try{return JSON.parse(localStorage.getItem('sm_tasks')||'[]')}catch{return []}}
+function renderTasks(){const list=getTasks();$('tasks').innerHTML='';list.forEach((t,i)=>{const row=document.createElement('label');row.className='task';const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.onchange=()=>{const a=getTasks();a[i].done=cb.checked;localStorage.setItem('sm_tasks',JSON.stringify(a));renderTasks()};const span=document.createElement('span');span.textContent=t.text;span.style.textDecoration=t.done?'line-through':'none';span.style.color=t.done?'#777':'#f8f7ff';row.append(cb,span);$('tasks').append(row)});$('taskCount').textContent=list.filter(t=>t.done).length}
+function addTask(){const v=$('taskInput').value.trim();if(!v)return;const a=getTasks();a.push({text:v,done:false});localStorage.setItem('sm_tasks',JSON.stringify(a));$('taskInput').value='';renderTasks()}
+renderTasks();
+</script>
 </body></html>
